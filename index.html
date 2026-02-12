@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMVU PRIVE</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:#0f0f0f;
+color:white;
+}
+
+.hidden{display:none;}
+
+.box{
+width:90%;
+max-width:380px;
+margin:60px auto;
+background:#111;
+padding:25px;
+border-radius:15px;
+box-shadow:0 0 20px #ff007f55;
+text-align:center;
+}
+
+input, textarea{
+width:100%;
+padding:10px;
+margin:8px 0;
+border:none;
+border-radius:8px;
+background:#222;
+color:white;
+}
+
+button{
+width:100%;
+padding:10px;
+margin-top:10px;
+border:none;
+border-radius:8px;
+background:#ff007f;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+.secondary{background:#333!important;}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#000;
+padding:15px;
+font-weight:bold;
+}
+
+.navbar{
+position:fixed;
+bottom:0;
+width:100%;
+display:flex;
+justify-content:space-around;
+background:#000;
+padding:15px 0;
+}
+
+.navbar div{
+cursor:pointer;
+}
+
+.content{
+margin-bottom:90px;
+padding-bottom:20px;
+min-height:300px;
+}
+
+.post{
+background:#111;
+padding:12px;
+border-radius:12px;
+margin:15px;
+box-shadow:0 0 10px #ff007f33;
+position:relative;
+}
+
+.deleteBtn{
+position:absolute;
+top:10px;
+right:10px;
+background:red;
+border:none;
+padding:5px 8px;
+border-radius:6px;
+cursor:pointer;
+font-size:12px;
+}
+
+.post img, .post video{
+width:100%;
+border-radius:10px;
+margin-top:10px;
+max-height:500px;
+object-fit:cover;
+}
+
+.profileHeader{
+text-align:center;
+padding:20px;
+background:#111;
+}
+
+.profileHeader img{
+width:120px;
+height:120px;
+border-radius:50%;
+object-fit:cover;
+border:3px solid #ff007f;
+}
+
+.profileStats{
+display:flex;
+justify-content:space-around;
+margin-top:15px;
+font-size:14px;
+color:#aaa;
+}
+
+.uploadMenu{
+position:fixed;
+bottom:90px;
+left:50%;
+transform:translateX(-50%);
+background:#111;
+padding:15px;
+border-radius:15px;
+box-shadow:0 0 20px #ff007f88;
+width:90%;
+max-width:350px;
+z-index:1000;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="box">
+<h2>IMVU PRIVE</h2>
+<input id="loginEmail" placeholder="Email">
+<input id="loginSenha" type="password" placeholder="Senha">
+<button onclick="login()">Entrar</button>
+<button class="secondary" onclick="showRegister()">Criar conta</button>
+</div>
+
+<!-- REGISTRO -->
+<div id="register" class="box hidden">
+<h2>Criar Conta</h2>
+<input id="regNome" placeholder="Nome">
+<input id="regUsuario" placeholder="@usuario">
+<input id="regIdade" type="number" placeholder="Idade">
+<input id="regEmail" placeholder="Email">
+<input id="regSenha" type="password" placeholder="Senha">
+<input type="file" id="regFoto" accept="image/*">
+<button onclick="createAccount()">Cadastrar</button>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+
+<div class="topbar">
+<div onclick="toggleUpload()">➕</div>
+<div>IMVU PRIVE</div>
+<div onclick="logout()">Sair</div>
+</div>
+
+<div class="content" id="mainContent"></div>
+
+<div class="navbar">
+<div onclick="goInicio()">Início</div>
+<div onclick="goSearch()">Pesquisa</div>
+<div onclick="goProfile()">Perfil</div>
+</div>
+
+</div>
+
+<!-- UPLOAD -->
+<div id="uploadMenu" class="uploadMenu hidden">
+<h3>Nova Publicação</h3>
+<input type="file" id="mediaInput" accept="image/*,video/*">
+<textarea id="postComment" placeholder="Comentário"></textarea>
+<button onclick="createPost()">Publicar</button>
+<button class="secondary" onclick="toggleUpload()">Cancelar</button>
+</div>
+
+<script>
+
+/* ===== VARIÁVEIS ===== */
+
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let posts = JSON.parse(localStorage.getItem("posts")) || [];
+let currentUser = JSON.parse(localStorage.getItem("currentUser")) || null;
+let currentPage = "inicio";
+
+const mainContent = document.getElementById("mainContent");
+const loginScreen = document.getElementById("loginScreen");
+const app = document.getElementById("app");
+const register = document.getElementById("register");
+
+/* ===== SALVAR ===== */
+
+function saveUsers(){ localStorage.setItem("users", JSON.stringify(users)); }
+function savePosts(){ localStorage.setItem("posts", JSON.stringify(posts)); }
+function saveSession(){ localStorage.setItem("currentUser", JSON.stringify(currentUser)); }
+
+/* ===== AUTO LOGIN ===== */
+
+if(currentUser){
+loginScreen.classList.add("hidden");
+app.classList.remove("hidden");
+goInicio();
+}
+
+/* ===== LOGIN & REGISTRO ===== */
+
+function showRegister(){
+loginScreen.classList.add("hidden");
+register.classList.remove("hidden");
+}
+
+function createAccount(){
+
+let usuario = regUsuario.value.startsWith("@")
+? regUsuario.value
+: "@"+regUsuario.value;
+
+let fotoURL = regFoto.files[0]
+? URL.createObjectURL(regFoto.files[0])
+: "https://i.imgur.com/6VBx3io.png";
+
+users.push({
+nome: regNome.value,
+usuario: usuario,
+idade: regIdade.value,
+email: regEmail.value,
+senha: regSenha.value,
+foto: fotoURL,
+bio:"",
+seguidores:[],
+seguindo:[]
+});
+
+saveUsers();
+alert("Conta criada!");
+register.classList.add("hidden");
+loginScreen.classList.remove("hidden");
+}
+
+function login(){
+let user = users.find(u =>
+u.email === loginEmail.value &&
+u.senha === loginSenha.value
+);
+
+if(!user){ alert("Dados incorretos"); return; }
+
+currentUser = user;
+saveSession();
+
+loginScreen.classList.add("hidden");
+app.classList.remove("hidden");
+goInicio();
+}
+
+function logout(){
+localStorage.removeItem("currentUser");
+location.reload();
+}
+
+/* ===== INÍCIO ===== */
+
+function goInicio(){
+currentPage="inicio";
+mainContent.innerHTML = renderPosts(posts);
+}
+
+/* ===== PERFIL ===== */
+
+function goProfile(){
+currentPage="perfil";
+
+let userPosts = posts.filter(p => p.user === currentUser.usuario);
+
+mainContent.innerHTML = `
+<div class="profileHeader">
+<img src="${currentUser.foto}">
+<h2>${currentUser.nome}</h2>
+<div>${currentUser.usuario} • ${currentUser.idade} anos</div>
+<p>${currentUser.bio || "Sem bio ainda."}</p>
+<button onclick="editBio()">Editar Bio</button>
+
+<div class="profileStats">
+<div><b>${userPosts.length}</b><br>Posts</div>
+<div><b>${currentUser.seguidores.length}</b><br>Seguidores</div>
+<div><b>${currentUser.seguindo.length}</b><br>Seguindo</div>
+</div>
+</div>
+
+${renderPosts(userPosts)}
+`;
+}
+
+function editBio(){
+let novaBio = prompt("Digite sua bio:");
+if(novaBio !== null){
+currentUser.bio = novaBio;
+users = users.map(u => u.email === currentUser.email ? currentUser : u);
+saveUsers();
+saveSession();
+goProfile();
+}
+}
+
+/* ===== POSTS ===== */
+
+function renderPosts(lista){
+if(lista.length === 0){
+return "<p style='text-align:center;padding:20px;'>Nenhuma publicação</p>";
+}
+
+let html="";
+
+lista.forEach(p=>{
+html+=`
+<div class="post">
+${p.user === currentUser.usuario ?
+`<button class="deleteBtn" onclick="deletePost(${p.id})">🗑️</button>` : ""}
+<b>${p.user}</b>
+<small style="display:block;color:#aaa;">${p.date}</small>
+<p>${p.comment||""}</p>
+${p.type.startsWith("image")
+? `<img src="${p.media}">`
+: `<video src="${p.media}" controls></video>`}
+</div>
+`;
+});
+
+return html;
+}
+
+function deletePost(id){
+if(confirm("Deseja excluir esta publicação?")){
+posts = posts.filter(p => p.id !== id);
+savePosts();
+
+if(currentPage==="perfil"){ goProfile(); }
+else{ goInicio(); }
+}
+}
+
+function toggleUpload(){
+document.getElementById("uploadMenu").classList.toggle("hidden");
+}
+
+function createPost(){
+let file = mediaInput.files[0];
+if(!file){ alert("Escolha uma mídia"); return; }
+
+posts.unshift({
+id: Date.now(),
+user: currentUser.usuario,
+media: URL.createObjectURL(file),
+type: file.type,
+comment: postComment.value,
+date: new Date().toLocaleString()
+});
+
+savePosts();
+postComment.value="";
+mediaInput.value="";
+toggleUpload();
+goInicio();
+}
+
+/* ===== PESQUISA ===== */
+
+function goSearch(){
+currentPage="search";
+
+mainContent.innerHTML=`
+<div style="padding:20px;">
+<input id="searchInput" placeholder="Pesquisar usuário">
+<button onclick="searchUser()">Pesquisar</button>
+<div id="searchResult"></div>
+</div>
+`;
+}
+
+function searchUser(){
+let value = document.getElementById("searchInput").value.toLowerCase();
+
+let result = users.filter(u =>
+u.nome.toLowerCase().includes(value) ||
+u.usuario.toLowerCase().includes(value)
+);
+
+let html="";
+
+result.forEach(u=>{
+
+if(u.usuario===currentUser.usuario) return;
+
+let seguindo=currentUser.seguindo.includes(u.usuario);
+
+html+=`
+<div class="post">
+<img src="${u.foto}" style="width:80px;height:80px;border-radius:50%;">
+<h3>${u.nome}</h3>
+<p>${u.usuario}</p>
+<button onclick="toggleFollow('${u.usuario}')">
+${seguindo?"Deixar de seguir":"Seguir"}
+</button>
+<button class="secondary" onclick="sendMessage('${u.usuario}')">Mensagem</button>
+</div>
+`;
+});
+
+document.getElementById("searchResult").innerHTML=
+html || "<p>Nenhum usuário encontrado</p>";
+}
+
+function toggleFollow(usuario){
+
+let user = users.find(u=>u.usuario===usuario);
+
+if(currentUser.seguindo.includes(usuario)){
+currentUser.seguindo =
+currentUser.seguindo.filter(u=>u!==usuario);
+
+user.seguidores =
+user.seguidores.filter(u=>u!==currentUser.usuario);
+}else{
+currentUser.seguindo.push(usuario);
+user.seguidores.push(currentUser.usuario);
+}
+
+users = users.map(u=>u.usuario===usuario?user:u);
+
+saveUsers();
+saveSession();
+searchUser();
+}
+
+function sendMessage(usuario){
+alert("Abrindo chat com "+usuario);
+}
+
+</script>
+
+</body>
+</html>
