@@ -1,461 +1,299 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IMVU PRIVE</title>
+<title>Cinema Sala</title>
 
 <style>
 body{
+font-family:Arial;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
 margin:0;
-font-family:Arial, sans-serif;
-background:#0f0f0f;
 color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
 }
 
-.hidden{display:none;}
-
-.box{
-width:90%;
-max-width:380px;
-margin:60px auto;
+.container{
 background:#111;
-padding:25px;
+padding:20px;
 border-radius:15px;
-box-shadow:0 0 20px #ff007f55;
-text-align:center;
+width:350px;
+box-shadow:0 0 20px rgba(0,255,200,0.3);
 }
 
-input, textarea{
+input,button{
 width:100%;
-padding:10px;
-margin:8px 0;
+padding:8px;
+margin:6px 0;
 border:none;
 border-radius:8px;
-background:#222;
-color:white;
 }
 
 button{
-width:100%;
-padding:10px;
-margin-top:10px;
-border:none;
-border-radius:8px;
-background:#ff007f;
-color:white;
+background:#00ffcc;
 font-weight:bold;
 cursor:pointer;
 }
 
-.secondary{background:#333!important;}
-
-.topbar{
-display:flex;
-justify-content:space-between;
-align-items:center;
-background:#000;
-padding:15px;
-font-weight:bold;
-}
-
-.navbar{
-position:fixed;
-bottom:0;
-width:100%;
-display:flex;
-justify-content:space-around;
-background:#000;
-padding:15px 0;
-}
-
-.navbar div{
+.link{
+color:#00ffcc;
 cursor:pointer;
-}
-
-.content{
-margin-bottom:90px;
-padding-bottom:20px;
-min-height:300px;
-}
-
-.post{
-background:#111;
-padding:12px;
-border-radius:12px;
-margin:15px;
-box-shadow:0 0 10px #ff007f33;
-position:relative;
-}
-
-.deleteBtn{
-position:absolute;
-top:10px;
-right:10px;
-background:red;
-border:none;
-padding:5px 8px;
-border-radius:6px;
-cursor:pointer;
-font-size:12px;
-}
-
-.post img, .post video{
-width:100%;
-border-radius:10px;
-margin-top:10px;
-max-height:500px;
-object-fit:cover;
-}
-
-.profileHeader{
 text-align:center;
-padding:20px;
-background:#111;
+display:block;
+margin-top:10px;
 }
 
-.profileHeader img{
-width:120px;
-height:120px;
-border-radius:50%;
-object-fit:cover;
-border:3px solid #ff007f;
-}
+.hidden{display:none}
 
-.profileStats{
-display:flex;
-justify-content:space-around;
-margin-top:15px;
-font-size:14px;
-color:#aaa;
-}
-
-.uploadMenu{
+/* AREA SALA */
+#areaSala{
 position:fixed;
-bottom:90px;
-left:50%;
-transform:translateX(-50%);
-background:#111;
-padding:15px;
-border-radius:15px;
-box-shadow:0 0 20px #ff007f88;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#000;
+display:flex;
+flex-direction:column;
+align-items:center;
+padding:20px;
+overflow:auto;
+}
+
+#player{
 width:90%;
-max-width:350px;
-z-index:1000;
+max-width:900px;
+margin-top:10px;
+border-radius:10px;
+}
+
+/* CHAT FLUTUANTE */
+
+#chatBox{
+position:fixed;
+bottom:15px;
+right:15px;
+width:280px;
+background:#111;
+border-radius:15px;
+box-shadow:0 0 15px #00ffcc;
+overflow:hidden;
+}
+
+#chatHeader{
+background:#00ffcc;
+color:black;
+padding:10px;
+cursor:pointer;
+font-weight:bold;
+}
+
+#chatMessages{
+height:220px;
+overflow-y:auto;
+padding:10px;
+font-size:13px;
+}
+
+#chatInput{
+display:flex;
+}
+
+#chatInput input{
+flex:1;
+border-radius:0;
+}
+
+#chatInput button{
+width:70px;
+border-radius:0;
+}
+
+.minimized #chatMessages,
+.minimized #chatInput{
+display:none;
 }
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
-<div id="loginScreen" class="box">
-<h2>IMVU PRIVE</h2>
-<input id="loginEmail" placeholder="Email">
-<input id="loginSenha" type="password" placeholder="Senha">
-<button onclick="login()">Entrar</button>
-<button class="secondary" onclick="showRegister()">Criar conta</button>
-</div>
-
-<!-- REGISTRO -->
-<div id="register" class="box hidden">
+<!-- CADASTRO -->
+<div class="container" id="registerBox">
 <h2>Criar Conta</h2>
-<input id="regNome" placeholder="Nome">
-<input id="regUsuario" placeholder="@usuario">
-<input id="regIdade" type="number" placeholder="Idade">
-<input id="regEmail" placeholder="Email">
-<input id="regSenha" type="password" placeholder="Senha">
-<input type="file" id="regFoto" accept="image/*">
-<button onclick="createAccount()">Cadastrar</button>
+<input type="email" id="registerEmail" placeholder="Email">
+<input type="password" id="registerPassword" placeholder="Senha">
+<button onclick="registrar()">Registrar</button>
+<span class="link" onclick="mostrarLogin()">Já tem conta? Entrar</span>
 </div>
 
-<!-- APP -->
-<div id="app" class="hidden">
-
-<div class="topbar">
-<div onclick="toggleUpload()">➕</div>
-<div>IMVU PRIVE</div>
-<div onclick="logout()">Sair</div>
+<!-- LOGIN -->
+<div class="container hidden" id="loginBox">
+<h2>Login</h2>
+<input type="email" id="loginEmail" placeholder="Email">
+<input type="password" id="loginPassword" placeholder="Senha">
+<button onclick="login()">Entrar</button>
+<span class="link" onclick="mostrarCadastro()">Criar conta</span>
 </div>
 
-<div class="content" id="mainContent"></div>
+<!-- AREA PRIVADA -->
+<div class="container hidden" id="areaPrivada">
+<h3>Criar Sala</h3>
+<input type="text" id="nomeSala" placeholder="Nome da sala">
+<button onclick="criarSala()">Criar Sala</button>
+<p id="msgSala" style="color:lime;"></p>
 
-<div class="navbar">
-<div onclick="goInicio()">Início</div>
-<div onclick="goSearch()">Pesquisa</div>
-<div onclick="goProfile()">Perfil</div>
+<hr>
+
+<h3>Entrar Sala</h3>
+<input type="text" id="codigoSala" placeholder="KEY da sala">
+<button onclick="entrarSala()">Entrar</button>
 </div>
 
+<!-- AREA SALA -->
+<div id="areaSala" class="hidden">
+<h2 id="nomeSalaView"></h2>
+
+<input type="file" id="videoGaleria" accept="video/*">
+<input type="text" id="linkVideo" placeholder="Link direto .mp4">
+
+<button onclick="carregarVideo()">Carregar Vídeo</button>
+
+<video id="player" controls></video>
+
+<br>
+<button onclick="sairSala()">Sair da Sala</button>
 </div>
 
-<!-- UPLOAD -->
-<div id="uploadMenu" class="uploadMenu hidden">
-<h3>Nova Publicação</h3>
-<input type="file" id="mediaInput" accept="image/*,video/*">
-<textarea id="postComment" placeholder="Comentário"></textarea>
-<button onclick="createPost()">Publicar</button>
-<button class="secondary" onclick="toggleUpload()">Cancelar</button>
-</div>
-
-<script>
-
-/* ===== VARIÁVEIS ===== */
-
-let users = JSON.parse(localStorage.getItem("users")) || [];
-let posts = JSON.parse(localStorage.getItem("posts")) || [];
-let currentUser = JSON.parse(localStorage.getItem("currentUser")) || null;
-let currentPage = "inicio";
-
-const mainContent = document.getElementById("mainContent");
-const loginScreen = document.getElementById("loginScreen");
-const app = document.getElementById("app");
-const register = document.getElementById("register");
-
-/* ===== SALVAR ===== */
-
-function saveUsers(){ localStorage.setItem("users", JSON.stringify(users)); }
-function savePosts(){ localStorage.setItem("posts", JSON.stringify(posts)); }
-function saveSession(){ localStorage.setItem("currentUser", JSON.stringify(currentUser)); }
-
-/* ===== AUTO LOGIN ===== */
-
-if(currentUser){
-loginScreen.classList.add("hidden");
-app.classList.remove("hidden");
-goInicio();
-}
-
-/* ===== LOGIN & REGISTRO ===== */
-
-function showRegister(){
-loginScreen.classList.add("hidden");
-register.classList.remove("hidden");
-}
-
-function createAccount(){
-
-let usuario = regUsuario.value.startsWith("@")
-? regUsuario.value
-: "@"+regUsuario.value;
-
-let fotoURL = regFoto.files[0]
-? URL.createObjectURL(regFoto.files[0])
-: "https://i.imgur.com/6VBx3io.png";
-
-users.push({
-nome: regNome.value,
-usuario: usuario,
-idade: regIdade.value,
-email: regEmail.value,
-senha: regSenha.value,
-foto: fotoURL,
-bio:"",
-seguidores:[],
-seguindo:[]
-});
-
-saveUsers();
-alert("Conta criada!");
-register.classList.add("hidden");
-loginScreen.classList.remove("hidden");
-}
-
-function login(){
-let user = users.find(u =>
-u.email === loginEmail.value &&
-u.senha === loginSenha.value
-);
-
-if(!user){ alert("Dados incorretos"); return; }
-
-currentUser = user;
-saveSession();
-
-loginScreen.classList.add("hidden");
-app.classList.remove("hidden");
-goInicio();
-}
-
-function logout(){
-localStorage.removeItem("currentUser");
-location.reload();
-}
-
-/* ===== INÍCIO ===== */
-
-function goInicio(){
-currentPage="inicio";
-mainContent.innerHTML = renderPosts(posts);
-}
-
-/* ===== PERFIL ===== */
-
-function goProfile(){
-currentPage="perfil";
-
-let userPosts = posts.filter(p => p.user === currentUser.usuario);
-
-mainContent.innerHTML = `
-<div class="profileHeader">
-<img src="${currentUser.foto}">
-<h2>${currentUser.nome}</h2>
-<div>${currentUser.usuario} • ${currentUser.idade} anos</div>
-<p>${currentUser.bio || "Sem bio ainda."}</p>
-<button onclick="editBio()">Editar Bio</button>
-
-<div class="profileStats">
-<div><b>${userPosts.length}</b><br>Posts</div>
-<div><b>${currentUser.seguidores.length}</b><br>Seguidores</div>
-<div><b>${currentUser.seguindo.length}</b><br>Seguindo</div>
+<!-- CHAT FLUTUANTE -->
+<div id="chatBox" class="hidden">
+<div id="chatHeader" onclick="toggleChat()">💬 Chat</div>
+<div id="chatMessages"></div>
+<div id="chatInput">
+<input type="text" id="msgInput" placeholder="Mensagem">
+<button onclick="enviarMsg()">Enviar</button>
 </div>
 </div>
 
-${renderPosts(userPosts)}
-`;
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "SUA_API_KEY",
+  authDomain: "SEU_AUTH_DOMAIN",
+  projectId: "SEU_PROJECT_ID",
+  storageBucket: "SEU_STORAGE",
+  messagingSenderId: "SEU_MSG_ID",
+  appId: "SEU_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let salaAtual = null;
+
+/* LOGIN */
+
+window.mostrarLogin=()=>{registerBox.classList.add("hidden");loginBox.classList.remove("hidden")}
+window.mostrarCadastro=()=>{loginBox.classList.add("hidden");registerBox.classList.remove("hidden")}
+
+window.registrar=()=>{
+createUserWithEmailAndPassword(auth,registerEmail.value,registerPassword.value)
+.catch(e=>alert(e.message))
 }
 
-function editBio(){
-let novaBio = prompt("Digite sua bio:");
-if(novaBio !== null){
-currentUser.bio = novaBio;
-users = users.map(u => u.email === currentUser.email ? currentUser : u);
-saveUsers();
-saveSession();
-goProfile();
-}
+window.login=()=>{
+signInWithEmailAndPassword(auth,loginEmail.value,loginPassword.value)
+.catch(e=>alert(e.message))
 }
 
-/* ===== POSTS ===== */
-
-function renderPosts(lista){
-if(lista.length === 0){
-return "<p style='text-align:center;padding:20px;'>Nenhuma publicação</p>";
-}
-
-let html="";
-
-lista.forEach(p=>{
-html+=`
-<div class="post">
-${p.user === currentUser.usuario ?
-`<button class="deleteBtn" onclick="deletePost(${p.id})">🗑️</button>` : ""}
-<b>${p.user}</b>
-<small style="display:block;color:#aaa;">${p.date}</small>
-<p>${p.comment||""}</p>
-${p.type.startsWith("image")
-? `<img src="${p.media}">`
-: `<video src="${p.media}" controls></video>`}
-</div>
-`;
-});
-
-return html;
-}
-
-function deletePost(id){
-if(confirm("Deseja excluir esta publicação?")){
-posts = posts.filter(p => p.id !== id);
-savePosts();
-
-if(currentPage==="perfil"){ goProfile(); }
-else{ goInicio(); }
-}
-}
-
-function toggleUpload(){
-document.getElementById("uploadMenu").classList.toggle("hidden");
-}
-
-function createPost(){
-let file = mediaInput.files[0];
-if(!file){ alert("Escolha uma mídia"); return; }
-
-posts.unshift({
-id: Date.now(),
-user: currentUser.usuario,
-media: URL.createObjectURL(file),
-type: file.type,
-comment: postComment.value,
-date: new Date().toLocaleString()
-});
-
-savePosts();
-postComment.value="";
-mediaInput.value="";
-toggleUpload();
-goInicio();
-}
-
-/* ===== PESQUISA ===== */
-
-function goSearch(){
-currentPage="search";
-
-mainContent.innerHTML=`
-<div style="padding:20px;">
-<input id="searchInput" placeholder="Pesquisar usuário">
-<button onclick="searchUser()">Pesquisar</button>
-<div id="searchResult"></div>
-</div>
-`;
-}
-
-function searchUser(){
-let value = document.getElementById("searchInput").value.toLowerCase();
-
-let result = users.filter(u =>
-u.nome.toLowerCase().includes(value) ||
-u.usuario.toLowerCase().includes(value)
-);
-
-let html="";
-
-result.forEach(u=>{
-
-if(u.usuario===currentUser.usuario) return;
-
-let seguindo=currentUser.seguindo.includes(u.usuario);
-
-html+=`
-<div class="post">
-<img src="${u.foto}" style="width:80px;height:80px;border-radius:50%;">
-<h3>${u.nome}</h3>
-<p>${u.usuario}</p>
-<button onclick="toggleFollow('${u.usuario}')">
-${seguindo?"Deixar de seguir":"Seguir"}
-</button>
-<button class="secondary" onclick="sendMessage('${u.usuario}')">Mensagem</button>
-</div>
-`;
-});
-
-document.getElementById("searchResult").innerHTML=
-html || "<p>Nenhum usuário encontrado</p>";
-}
-
-function toggleFollow(usuario){
-
-let user = users.find(u=>u.usuario===usuario);
-
-if(currentUser.seguindo.includes(usuario)){
-currentUser.seguindo =
-currentUser.seguindo.filter(u=>u!==usuario);
-
-user.seguidores =
-user.seguidores.filter(u=>u!==currentUser.usuario);
+onAuthStateChanged(auth,user=>{
+if(user){
+registerBox.classList.add("hidden")
+loginBox.classList.add("hidden")
+areaPrivada.classList.remove("hidden")
 }else{
-currentUser.seguindo.push(usuario);
-user.seguidores.push(currentUser.usuario);
+areaPrivada.classList.add("hidden")
+registerBox.classList.remove("hidden")
+}
+})
+
+/* SALA */
+
+window.criarSala=async()=>{
+if(!nomeSala.value) return alert("Digite nome da sala")
+const key=Math.random().toString(36).substring(2,8).toUpperCase()
+await setDoc(doc(db,"salas",key),{
+nome:nomeSala.value,
+key:key
+})
+msgSala.innerText="✅ Sala criada! KEY: "+key
 }
 
-users = users.map(u=>u.usuario===usuario?user:u);
-
-saveUsers();
-saveSession();
-searchUser();
+window.entrarSala=async()=>{
+const snap=await getDoc(doc(db,"salas",codigoSala.value))
+if(snap.exists()){
+salaAtual=codigoSala.value
+areaPrivada.classList.add("hidden")
+areaSala.classList.remove("hidden")
+chatBox.classList.remove("hidden")
+nomeSalaView.innerText="Sala: "+snap.data().nome
+iniciarChat()
+}else alert("Sala não encontrada")
 }
 
-function sendMessage(usuario){
-alert("Abrindo chat com "+usuario);
+window.sairSala=()=>{
+areaSala.classList.add("hidden")
+areaPrivada.classList.remove("hidden")
+chatBox.classList.add("hidden")
+player.src=""
+}
+
+/* VIDEO */
+
+window.carregarVideo=()=>{
+if(videoGaleria.files[0]){
+player.src=URL.createObjectURL(videoGaleria.files[0])
+player.play()
+}else if(linkVideo.value){
+player.src=linkVideo.value
+player.play()
+}else{
+alert("Coloque vídeo da galeria ou link")
+}
+}
+
+/* CHAT */
+
+window.toggleChat=()=>{
+chatBox.classList.toggle("minimized")
+}
+
+window.enviarMsg=async()=>{
+if(!msgInput.value) return
+await addDoc(collection(db,"salas",salaAtual,"chat"),{
+user:auth.currentUser.email,
+msg:msgInput.value,
+time:new Date()
+})
+msgInput.value=""
+}
+
+function iniciarChat(){
+const q=query(collection(db,"salas",salaAtual,"chat"),orderBy("time"))
+onSnapshot(q,snap=>{
+chatMessages.innerHTML=""
+snap.forEach(doc=>{
+chatMessages.innerHTML+=`<div><b>${doc.data().user}:</b> ${doc.data().msg}</div>`
+})
+chatMessages.scrollTop=chatMessages.scrollHeight
+})
 }
 
 </script>
